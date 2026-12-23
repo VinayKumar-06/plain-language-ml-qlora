@@ -10,7 +10,32 @@ app_file: app.py
 pinned: false
 ---
 
-# Plain-language ML tutor: a small QLoRA lab
+# Plain-language ML Tutor
+
+Experiment with QLoRA on 52 examples. Compare how a base model and an adapter explain a concept through a definition, example and caveat.
+
+[![Python 3.11–3.13](https://img.shields.io/badge/Python_3.11%E2%80%933.13-9333ea?style=flat-square)](#setup) [![QLoRA](https://img.shields.io/badge/QLoRA-1e293b?style=flat-square)](https://github.com/VinayKumar-06/plain-language-ml-qlora) [![MIT license](https://img.shields.io/badge/license-MIT-166534?style=flat-square)](LICENSE)
+
+![52 examples to Concept split to Human review](docs/workflow.svg)
+
+### Reproduce the data split first
+
+[Clone the project](#setup) first. From its root, run this with Python 3.11–3.13. This step uses the standard library and does not download weights.
+
+```sh
+python src/qlora_lab/data/prepare.py --input data/raw/examples.jsonl --output data/processed --seed 42
+```
+
+| Split | Examples | Distinct concepts | Use |
+| --- | ---: | ---: | --- |
+| Train | 28 | 7 | Fit the adapter |
+| Validation | 12 | 3 | Choose settings |
+| Test | 12 | 3 | Evaluate once settings are fixed |
+
+The included data produced 52 retained records and no shared concepts between splits. Inspect `data/processed/manifest.json` to compare your run.
+
+> [!NOTE]
+> These are dataset counts. No training result is claimed. The [model card](MODEL_CARD.md) describes the intended adapter. Review factual correctness separately from format compliance.
 
 This repository is a reproducible learning project for instruction-tuning `Qwen/Qwen2.5-1.5B-Instruct` with QLoRA. The task is narrow: explain a machine-learning concept with three labeled parts—**Definition**, **Example**, and **Caveat**. That makes formatting easy to check while leaving factual accuracy and usefulness to human review.
 
@@ -24,6 +49,11 @@ The base model is [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.
 
 ## Setup
 
+```sh
+git clone https://github.com/VinayKumar-06/plain-language-ml-qlora.git
+cd plain-language-ml-qlora
+```
+
 Use Python 3.11–3.13 on the training runtime. Install `uv`, then sync the locked dependencies. `uv.lock` pins the transitive packages as well as the direct versions in `pyproject.toml`:
 
 ```bash
@@ -32,10 +62,11 @@ uv sync --locked --python 3.13 --extra dev --extra model --extra train --extra d
 source .venv/bin/activate
 ```
 
-For CPU-safe local development and tests, install only:
+For development without the optional training extras, use the following command instead. The core package still installs PyTorch and the model libraries.
 
 ```bash
 uv sync --locked --python 3.13 --extra dev
+source .venv/bin/activate
 ```
 
 PyTorch wheels vary by platform and accelerator. If the default resolved wheel does not match your NVIDIA runtime, install the matching build from the [official PyTorch selector](https://pytorch.org/get-started/locally/) and follow the same environment's package-lock workflow. Confirm hardware before training:
@@ -116,3 +147,7 @@ The root README has Gradio Space metadata. For a useful hosted demo, select a Sp
 ## License
 
 Project code and included example data: MIT. Base model: Apache-2.0, subject to its included license and notices. See [LICENSE](LICENSE) and [MODEL_CARD.md](MODEL_CARD.md).
+
+## Get involved
+
+[Contributing](CONTRIBUTING.md) · [Report sensitive issues](SECURITY.md) · [Open issues](https://github.com/VinayKumar-06/plain-language-ml-qlora/issues)
